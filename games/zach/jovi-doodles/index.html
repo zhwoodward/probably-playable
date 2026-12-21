@@ -36,6 +36,11 @@ canvas{background:white;border-radius:12px;box-shadow:0 4px #d8c7ac;touch-action
 @media(max-width:610px){#palette{grid-template-columns:repeat(5,1fr);width:min(100%,326px)}}
 @media(min-aspect-ratio:6/5){#studio{flex-direction:row}#desk{height:100%;min-width:0}nav{flex-direction:column;width:clamp(48px,9vh,76px);height:100%;gap:9px}nav button{width:100%;min-height:0}#palette{grid-template-columns:1fr 1fr;width:min(19vw,32vh,176px)}}
 dialog{border:3px solid;border-radius:24px;background:#fff7e5;color:inherit;width:min(94vw,540px);max-height:90dvh}
+dialog[open]:has(#actions){display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:min(94dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px));top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)}
+#scrollTools{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding:8px 20px 12px}
+#scrollTools h2{margin:12px 0}
+#actions{flex:none;display:flex;justify-content:center;align-items:center;border-top:2px solid #dcc69f;padding:5px 0 9px}
+#actions button{padding:7px 10px}
 dialog::backdrop{background:#32264199}
 dialog button{margin:5px;font-size:16px}
 input{max-width:100%;user-select:auto}
@@ -311,7 +316,11 @@ function manage(){
 function importer(page){
  dialog(page?'Edit outlines':'Add a page',
  (page?'<small>Edits change the outlines only. Your coloring stays saved.</small>':'<input type=file accept="image/*"><small>Choose a black-and-white drawing from Photos or Files.</small>')+
- '<div id=options hidden><div id=cleanup><label>Darkness <input type=range min=20 max=248 value=165></label><br><label>Close gaps <input type=range min=0 max=6 value=0></label><small><span id=pixels></span> · Changing sliders resets repairs.</small></div><button id=test>Test fill</button><button id=pen>Repair pen</button><button id=white>White out</button><br><label>Size <input id=size type=range min=3 max=90 value=24></label><button id=reverse disabled>Undo</button><button id=fitPreview hidden>Fit page</button><div id=previewBox><canvas id=preview></canvas></div><small>Pinch to zoom. Slide two fingers to move.</small><button id=accept class=on>'+(page?'Save changes':'Add to book')+'</button></div><button id=back>Cancel</button>')
+ '<div id=options hidden><div id=cleanup><label>Darkness <input type=range min=20 max=248 value=165></label><br><label>Close gaps <input type=range min=0 max=6 value=0></label><small><span id=pixels></span> · Changing sliders resets repairs.</small></div><button id=test>Test fill</button><button id=pen>Repair pen</button><button id=white>White out</button><br><label>Size <input id=size type=range min=3 max=90 value=24></label><button id=reverse disabled>Undo</button><button id=fitPreview hidden>Fit page</button><div id=previewBox><canvas id=preview></canvas></div><small>Pinch to zoom. Slide two fingers to move.</small></div><footer id=actions><button id=accept hidden class=on>'+(page?'Save changes':'Add to book')+'</button><button id=back>Cancel</button></footer>')
+ const scrollTools=document.createElement('div')
+ scrollTools.id='scrollTools'
+ while(panel.firstChild!==$('#actions'))scrollTools.append(panel.firstChild)
+ panel.prepend(scrollTools)
  $('#back').onclick=()=>{resetPreview?.disconnect();manage()}
  const c=$('#preview')
  let resetPreview,version=0
@@ -333,6 +342,8 @@ function importer(page){
  let g=c.getContext('2d'),line=canvas(w,h),l=line.getContext('2d'),[dark,gap,size]=panel.querySelectorAll('[type=range]')
  let history=[],reverse=$('#reverse'),active,start=null,brush={pen:8,white:36}
  $('#options').hidden=false
+ $('#accept').hidden=false
+ scrollTools.scrollTop=scrollTools.scrollHeight
  $('#cleanup').hidden=!!page
  function show(){g.clearRect(0,0,w,h);g.drawImage(line,0,0)}
  reverse.disabled=true

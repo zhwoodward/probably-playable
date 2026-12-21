@@ -4,19 +4,25 @@ launch.addEventListener('click',event=>{
  if(!(navigator.standalone || matchMedia('(display-mode: standalone)').matches) || launch.origin!==location.origin)return
  event.preventDefault()
  if(!navigator.onLine){alert('Connect to the internet to launch this game.');return}
+ history.pushState({playing:true},'')
+ openGame()
+})
+function openGame(){
  const frame=document.createElement('iframe')
  frame.title=document.querySelector('h2').textContent
- player.querySelector('small').textContent=frame.title
+
  frame.allow='fullscreen; autoplay'
  frame.src=launch.href
  player.hidden=false
  home.hidden=true
  player.append(frame)
  frame.focus()
-})
-document.querySelector('#back').onclick=()=>{
+}
+window.addEventListener('popstate',event=>{
+ if(event.state?.playing){if(player.hidden)openGame();return}
+ if(player.hidden)return
  player.querySelector('iframe')?.remove()
  player.hidden=true
  home.hidden=false
  launch.focus()
-}
+})

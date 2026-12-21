@@ -45,9 +45,6 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
 #player{position:fixed;inset:0;background:#07060f;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #player:not([hidden]){display:flex;flex-direction:column}
 #player iframe{width:100%;border:none;flex:1;min-height:0}
-#player button{height:44px;color:#ffce74}
-#player div{display:flex;align-items:center;justify-content:space-between;padding:0 10px}
-#player small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:750px){select,#share{min-height:44px}select{font-size:16px;letter-spacing:0}nav{flex-wrap:wrap;gap:6px}main{padding-bottom:24px}#play{margin-bottom:4px}header{gap:10px}}
 </style>
 <main><header><h1>Probably <span>Playable</span></h1><small>Zach &amp; Wes<br>Basement Arcade</small></header>
@@ -55,6 +52,6 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
 <article><small id=tag></small><h2></h2><p id=desc></p><p id=controls></p><a id=play>▶ Play game</a><button id=share>Copy game link</button></article></div>
 <nav>Cartridge shelf <span id=count></span><select aria-label="Filter by creator"><option value="">All creators</option><option>Zach</option><option>Wes</option></select></nav>
 <div id=shelf></div></main>
-<section id="player" hidden><div><button id="back">‹ Arcade</button><small></small></div></section>
+<section id="player" hidden></section>
 <script src="./app.js" defer></script>
 <script src="games.js"></script><script src="arcade.js"></script></html>

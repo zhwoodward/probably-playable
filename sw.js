@@ -1,5 +1,5 @@
 const key='probably-playable-shell-v1'
-const files=['./','./arcade.js','./games.js','./app.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','/Sandbox/glow-frog-golf/icon-192.png'].map(p=>new URL(p,self.location).href)
+const files=['./','./games/zach/jovi-doodles/','./games/zach/jovi-doodles/cover.svg','./arcade.js','./games.js','./app.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','/Sandbox/glow-frog-golf/icon-192.png'].map(p=>new URL(p,self.location).href)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(key)
  await cache.addAll(files.slice(0,-1))
@@ -21,3 +21,4 @@ self.addEventListener('fetch',e=>{
  }catch{return await cache.match(url.href)||Response.error()}
  })())
 })
+

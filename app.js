@@ -3,7 +3,7 @@ const player=document.querySelector('#player'), launch=document.querySelector('#
 launch.addEventListener('click',event=>{
  if(!(navigator.standalone || matchMedia('(display-mode: standalone)').matches) || launch.origin!==location.origin)return
  event.preventDefault()
- if(!navigator.onLine){alert('Connect to the internet to launch this game.');return}
+ if(!navigator.onLine && !launch.href.endsWith('/games/zach/jovi-doodles/')){alert('Connect to the internet to launch this game.');return}
  history.pushState({playing:true},'')
  openGame()
 })
@@ -26,3 +26,4 @@ window.addEventListener('popstate',event=>{
  home.hidden=false
  launch.focus()
 })
+

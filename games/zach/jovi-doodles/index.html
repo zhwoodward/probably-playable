@@ -42,7 +42,12 @@ input{max-width:100%;user-select:auto}
 input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
 #manage img{width:60px;height:60px;object-fit:contain;background:white}
 .row{border-top:1px dashed #ac9377;margin-top:16px;padding-top:10px;flex-wrap:wrap;gap:2px}
-#preview{max-height:42vh;width:auto;margin:12px auto;display:block}
+button:disabled{opacity:.5}
+#desk,#previewBox{overflow:hidden;touch-action:none}
+#previewBox{display:grid;place-items:center;margin:12px auto;grid-template-columns:minmax(0,1fr)}
+#preview{max-height:42vh;width:auto;display:block}
+nav button{min-width:0;padding:0}
+nav svg{pointer-events:none;max-width:95%;max-height:100%}
 small{display:block;margin:10px}
 html{background:#fff4db}
 @media (orientation:portrait){
@@ -135,7 +140,7 @@ async function openPage(p){
  paper.style.setProperty('--ratio',w/h)
  ink=canvas(w,h);ink.getContext('2d').drawImage(img,0,0);regions=label(ink)
  paint=canvas(w,h).getContext('2d');if(saved)paint.drawImage(saved,0,0)
- book.hidden=true;studio.hidden=false;window.scrollTo(0,0);render()
+ book.hidden=true;studio.hidden=false;resetPaper();window.scrollTo(0,0);render()
 }
 function render(){
  let g=paper.getContext('2d');g.fillStyle='white';g.fillRect(0,0,paper.width,paper.height)
@@ -183,21 +188,88 @@ function stroke(g,a,b,size,hex,mask){
  for(let j=0;j<dy;j++)for(let i=0;i<dx;i++)if(regions[(y+j)*w+x+i]!==area)u[j*dx+i]=v[j*dx+i]
  g.putImageData(d,x,y)
  }}
-paper.onpointerdown=e=>{
- if(pointer!==null||!e.isPrimary)return
- last=point(paper,e);area=regions[Math.floor(last[1])*paper.width+Math.floor(last[0])]
- if(!area&&(stay||mode===4))return
- undo.push(paint.getImageData(0,0,paper.width,paper.height));if(undo.length>10)undo.shift()
- if(mode===4){flood(paint,regions,area,colors[color]);render();persist();return}
- pointer=e.pointerId;paper.setPointerCapture(pointer);paper.onpointermove(e)
+// Keep all drawing coordinates in image pixels. Only transform the displayed canvas.
+function zoomView(c,fit,begin,move,finish){
+ const box=c.parentElement,touches=new Map()
+ let z=1,x=0,y=0,base=null,multi=false,drawing=false
+ function apply(){
+  const edgeX=Math.max(0,(c.offsetWidth*z-box.clientWidth)/2)
+  const edgeY=Math.max(0,(c.offsetHeight*z-box.clientHeight)/2)
+  x=Math.max(-edgeX,Math.min(edgeX,x))
+  y=Math.max(-edgeY,Math.min(edgeY,y))
+  c.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
+  fit.hidden=false;fit.disabled=z===1
+ }
+ function reset(){z=1;x=y=0;apply()}
+ fit.onclick=reset
+ fit.onpointerup=reset
+ const observer=new ResizeObserver(apply)
+ observer.observe(box)
+ function geometry(){
+  const [a,b]=touches.values(),r=box.getBoundingClientRect()
+  return {x:(a[0]+b[0]-r.left-r.right)/2,y:(a[1]+b[1]-r.top-r.bottom)/2,
+   distance:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),z,tx:x,ty:y}
+ }
+ box.onpointerdown=e=>{
+  if(e.button!==0)return
+  box.setPointerCapture(e.pointerId)
+  touches.set(e.pointerId,[e.clientX,e.clientY])
+  if(touches.size>1){
+   multi=true
+   if(drawing)finish(false)
+   drawing=false
+   if(touches.size===2)base=geometry()
+  }else if(e.target===c&&e.isPrimary)drawing=begin(e)
+ }
+ box.onpointermove=e=>{
+  if(!touches.has(e.pointerId))return
+  touches.set(e.pointerId,[e.clientX,e.clientY])
+  if(multi){
+   if(touches.size!==2||!base)return
+   const p=geometry()
+   z=Math.min(8,Math.max(1,base.z*p.distance/base.distance))
+   x=p.x-(base.x-base.tx)*z/base.z
+   y=p.y-(base.y-base.ty)*z/base.z
+   apply()
+  }else if(drawing)move(e)
+ }
+ box.onpointerup=box.onpointercancel=box.onlostpointercapture=e=>{
+  if(!touches.delete(e.pointerId))return
+  if(drawing)finish(e.type==='pointerup')
+  drawing=false
+  if(!touches.size)multi=false
+  base=touches.size===2?geometry():null
+ }
+ reset.disconnect=()=>observer.disconnect()
+ reset()
+ return reset
 }
-paper.onpointermove=e=>{
- if(pointer!==e.pointerId)return
+const fitPaper=button($('nav'),'Fit page',icon('M4 12V4h8M20 4h8v8M28 20v8h-8M12 28H4v-8'),()=>{})
+let beforeStroke
+const resetPaper=zoomView(paper,fitPaper,e=>{
+ if(pointer!==null)return false
+ last=point(paper,e);area=regions[Math.floor(last[1])*paper.width+Math.floor(last[0])]
+ if(!area&&(stay||mode===4))return false
+ pointer=e.pointerId
+ beforeStroke=paint.getImageData(0,0,paper.width,paper.height)
+ if(mode!==4)drawPoint(e)
+ return true
+},drawPoint,commit=>{
+ pointer=null
+ if(!commit)paint.putImageData(beforeStroke,0,0)
+ else{
+  if(mode===4)flood(paint,regions,area,colors[color])
+  undo.push(beforeStroke);if(undo.length>10)undo.shift()
+ }
+ beforeStroke=null;render()
+ if(commit)persist()
+})
+function drawPoint(e){
+ if(mode===4)return
  let next=point(paper,e)
  stroke(paint,last,next,[0,18,52,115,0,80][mode]*Math.max(paper.width,paper.height)/900,mode===5?null:colors[color],stay)
  last=next;render()
 }
-paper.onlostpointercapture=()=>{if(pointer!==null){pointer=null;persist()}}
 function dialog(title,body){
  panel.innerHTML='<button style="float:right" aria-label="Close" onclick="panel.close()">×</button><h2>'+title+'</h2>'+body
  if(!panel.open)panel.showModal()
@@ -239,10 +311,11 @@ function manage(){
 function importer(page){
  dialog(page?'Edit outlines':'Add a page',
  (page?'<small>Edits change the outlines only. Your coloring stays saved.</small>':'<input type=file accept="image/*"><small>Choose a black-and-white drawing from Photos or Files.</small>')+
- '<div id=options hidden><div id=cleanup><label>Darkness <input type=range min=20 max=248 value=165></label><br><label>Close gaps <input type=range min=0 max=6 value=1></label><small>Changing sliders resets repairs.</small></div><button id=test>Test fill</button><button id=pen>Repair pen</button><button id=white>White out</button><br><label>Size <input id=size type=range min=3 max=90 value=24></label><button id=reverse disabled>Undo</button><canvas id=preview></canvas><button id=accept class=on>'+(page?'Save changes':'Add to book')+'</button></div><button id=back>Cancel</button>')
- $('#back').onclick=manage
+ '<div id=options hidden><div id=cleanup><label>Darkness <input type=range min=20 max=248 value=165></label><br><label>Close gaps <input type=range min=0 max=6 value=1></label><small>Changing sliders resets repairs.</small></div><button id=test>Test fill</button><button id=pen>Repair pen</button><button id=white>White out</button><br><label>Size <input id=size type=range min=3 max=90 value=24></label><button id=reverse disabled>Undo</button><button id=fitPreview hidden>Fit page</button><div id=previewBox><canvas id=preview></canvas></div><small>Pinch to zoom. Slide two fingers to move.</small><button id=accept class=on>'+(page?'Save changes':'Add to book')+'</button></div><button id=back>Cancel</button>')
+ $('#back').onclick=()=>{resetPreview?.disconnect();manage()}
  const c=$('#preview')
- let version=0
+ let resetPreview,version=0
+ panel.onclose=()=>resetPreview?.disconnect()
  if(page)loadPicture(page.line)
  else $('input').onchange=e=>{
  let file=e.target.files[0]
@@ -291,19 +364,36 @@ function importer(page){
  size.oninput=()=>brush[active]=+size.value
  for(let id of ['test','pen','white'])$('#'+id).onclick=()=>tool(id)
  tool('test')
- c.onpointerdown=e=>{
- if(!e.isPrimary)return
- let p=point(c,e)
- if(active==='test'){
- let map=label(line),id=map[Math.floor(p[1])*w+Math.floor(p[0])]
- show();if(id)flood(g,map,id,'#6bd4ea');return
+ let snapshot
+ if(resetPreview)resetPreview.disconnect()
+ resetPreview=zoomView(c,$('#fitPreview'),e=>{
+  start=point(c,e)
+  if(active!=='test'){
+   snapshot=l.getImageData(0,0,w,h)
+   repairPoint(e)
+  }
+  return true
+ },repairPoint,commit=>{
+  if(active==='test'){
+   if(commit){
+    const map=label(line),id=map[Math.floor(start[1])*w+Math.floor(start[0])]
+    show();if(id)flood(g,map,id,'#6bd4ea')
+   }
+  }else if(snapshot){
+   if(commit){
+    history.push(snapshot);if(history.length>8)history.shift()
+    reverse.disabled=false
+   }else{l.putImageData(snapshot,0,0);show()}
+  }
+  start=snapshot=null
+ })
+ function repairPoint(e){
+  if(active==='test')return
+  const p=point(c,e)
+  stroke(l,start,p,brush[active],active==='white'?null:'black');start=p;show()
  }
- history.push(l.getImageData(0,0,w,h));if(history.length>8)history.shift()
- reverse.disabled=false;start=p;c.setPointerCapture(e.pointerId);c.onpointermove(e)
- }
- c.onpointermove=e=>{if(start&&e.isPrimary){let p=point(c,e);stroke(l,start,p,brush[active],active==='white'?null:'black');start=p;show()}}
- c.onlostpointercapture=()=>start=null
  $('#accept').onclick=()=>{
+ resetPreview.disconnect()
  let p=page||{id:String(Date.now()),order:pages[0].order-1}
  p.line=line.toDataURL()
  if(art){

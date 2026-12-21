@@ -259,7 +259,7 @@ const resetPaper=zoomView(paper,fitPaper,e=>{
  if(!commit)paint.putImageData(beforeStroke,0,0)
  else{
   if(mode===4)flood(paint,regions,area,colors[color])
-  undo.push(beforeStroke);if(undo.length>10)undo.shift()
+  undo.push(beforeStroke);if(undo.length>Math.min(10,Math.floor(48000000/beforeStroke.data.length)))undo.shift()
  }
  beforeStroke=null;render()
  if(commit)persist()
@@ -311,7 +311,7 @@ function manage(){
 function importer(page){
  dialog(page?'Edit outlines':'Add a page',
  (page?'<small>Edits change the outlines only. Your coloring stays saved.</small>':'<input type=file accept="image/*"><small>Choose a black-and-white drawing from Photos or Files.</small>')+
- '<div id=options hidden><div id=cleanup><label>Darkness <input type=range min=20 max=248 value=165></label><br><label>Close gaps <input type=range min=0 max=6 value=1></label><small>Changing sliders resets repairs.</small></div><button id=test>Test fill</button><button id=pen>Repair pen</button><button id=white>White out</button><br><label>Size <input id=size type=range min=3 max=90 value=24></label><button id=reverse disabled>Undo</button><button id=fitPreview hidden>Fit page</button><div id=previewBox><canvas id=preview></canvas></div><small>Pinch to zoom. Slide two fingers to move.</small><button id=accept class=on>'+(page?'Save changes':'Add to book')+'</button></div><button id=back>Cancel</button>')
+ '<div id=options hidden><div id=cleanup><label>Darkness <input type=range min=20 max=248 value=165></label><br><label>Close gaps <input type=range min=0 max=6 value=0></label><small><span id=pixels></span> · Changing sliders resets repairs.</small></div><button id=test>Test fill</button><button id=pen>Repair pen</button><button id=white>White out</button><br><label>Size <input id=size type=range min=3 max=90 value=24></label><button id=reverse disabled>Undo</button><button id=fitPreview hidden>Fit page</button><div id=previewBox><canvas id=preview></canvas></div><small>Pinch to zoom. Slide two fingers to move.</small><button id=accept class=on>'+(page?'Save changes':'Add to book')+'</button></div><button id=back>Cancel</button>')
  $('#back').onclick=()=>{resetPreview?.disconnect();manage()}
  const c=$('#preview')
  let resetPreview,version=0
@@ -328,7 +328,7 @@ function importer(page){
  catch{return alert('Could not open this picture. Try a PNG or JPEG.')}
  finally{if(!page)URL.revokeObjectURL(url)}
  if(c!==$('#preview')||ticket!==version)return
- let scale=page?1:1000/Math.max(img.width,img.height),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale))
+ let scale=page?1:Math.min(1,2048/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale))
  c.width=w;c.height=h
  let g=c.getContext('2d'),line=canvas(w,h),l=line.getContext('2d'),[dark,gap,size]=panel.querySelectorAll('[type=range]')
  let history=[],reverse=$('#reverse'),active,start=null,brush={pen:8,white:36}
@@ -343,14 +343,31 @@ function importer(page){
  if(page)l.drawImage(img,0,0)
  else{
  g.fillStyle='white';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h)
+ $('#pixels').textContent=w+' × '+h+' px'
  let source=g.getImageData(0,0,w,h).data
  function clean(){
  history=[];reverse.disabled=true
- let d=l.createImageData(w,h),threshold=+dark.value
- for(let i=0;i<source.length;i+=4)if((source[i]+source[i+1]*2+source[i+2])/4<threshold)d.data[i+3]=255
- for(let n=0;n<+gap.value;n++){
- let a=d.data.slice()
- for(let i=3;i<a.length;i+=4)if(a[i-4]||a[i+4]||a[i-w*4]||a[i+w*4])d.data[i]=255
+ // Preserve edge coverage in the visible ink. label() thresholds it separately for fills.
+ let d=l.createImageData(w,h),gain=Math.pow(2,(+dark.value-165)/70)
+ for(let i=0;i<source.length;i+=4){
+  const coverage=255-(source[i]+2*source[i+1]+source[i+2])/4
+  d.data[i+3]=coverage<12?0:coverage*gain
+ }
+ // Optional grayscale closing bridges small gaps without broadly widening strokes.
+ const radius=+gap.value
+ if(radius){
+  let a=new Uint8Array(w*h),b=new Uint8Array(w*h)
+  for(let i=0;i<a.length;i++)a[i]=d.data[4*i+3]
+  for(const op of [Math.max,Math.min]){
+   for(let n=0;n<radius;n++){
+    for(let i=0;i<a.length;i++){
+     const x=i%w
+     b[i]=op(a[i],x?a[i-1]:a[i],x<w-1?a[i+1]:a[i],i>=w?a[i-w]:a[i],i<a.length-w?a[i+w]:a[i])
+    }
+    ;[a,b]=[b,a]
+   }
+  }
+  for(let i=0;i<a.length;i++)d.data[4*i+3]=a[i]
  }
  l.putImageData(d,0,0);show()
  }
@@ -381,7 +398,7 @@ function importer(page){
    }
   }else if(snapshot){
    if(commit){
-    history.push(snapshot);if(history.length>8)history.shift()
+    history.push(snapshot);if(history.length>Math.min(8,Math.floor(48000000/snapshot.data.length)))history.shift()
     reverse.disabled=false
    }else{l.putImageData(snapshot,0,0);show()}
   }

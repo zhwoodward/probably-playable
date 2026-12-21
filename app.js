@@ -1,3 +1,4 @@
+const themeMeta=document.querySelector('meta[name=theme-color]'), shelfTheme=themeMeta.content
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn)
 const player=document.querySelector('#player'), launch=document.querySelector('#play'), home=document.querySelector('main')
 launch.addEventListener('click',event=>{
@@ -13,6 +14,10 @@ function openGame(){
 
  frame.allow='fullscreen; autoplay'
  frame.src=launch.href
+ if(launch.pathname.endsWith('/games/zach/jovi-doodles/')){
+  themeMeta.content='#fff4db'
+  player.style.background='#fff4db'
+ }
  player.hidden=false
  home.hidden=true
  player.append(frame)
@@ -23,6 +28,8 @@ window.addEventListener('popstate',event=>{
  if(player.hidden)return
  player.querySelector('iframe')?.remove()
  player.hidden=true
+ themeMeta.content=shelfTheme
+ player.style.background=''
  home.hidden=false
  launch.focus()
 })

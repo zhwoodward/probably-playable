@@ -1,5 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff4db">
 <title>Jovi Doodles</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -43,6 +44,11 @@ input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
 .row{border-top:1px dashed #ac9377;margin-top:16px;padding-top:10px;flex-wrap:wrap;gap:2px}
 #preview{max-height:42vh;width:auto;margin:12px auto;display:block}
 small{display:block;margin:10px}
+html{background:#fff4db}
+@media (orientation:portrait){
+ main,#studio{padding-top:max(18px,calc(env(safe-area-inset-top) + min(30px,env(safe-area-inset-top))))}
+ body:before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:#fff4db;pointer-events:none}
+}
 </style>
 <main id=book><header><img src=cover.svg alt=""><h1></h1><button id=lock aria-label="Dad mode"></button></header><div id=grid></div></main>
 <section id=studio hidden><nav></nav><div id=desk><canvas id=paper></canvas></div><div id=palette></div></section>
@@ -171,7 +177,7 @@ function stroke(g,a,b,size,hex,mask){
  let old=mask&&g.getImageData(x,y,dx,dy)
  g.save();g.lineWidth=size;g.lineCap='round';g.strokeStyle=hex||'black'
  if(!hex)g.globalCompositeOperation='destination-out'
- g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.restore()
+ g.beginPath();if(a[0]===b[0]&&a[1]===b[1]){g.fillStyle=g.strokeStyle;g.arc(...a,size/2,0,2*Math.PI);g.fill()}else{g.moveTo(...a);g.lineTo(...b);g.stroke()}g.restore()
  if(mask){
  let d=g.getImageData(x,y,dx,dy),u=new Uint32Array(d.data.buffer),v=new Uint32Array(old.data.buffer)
  for(let j=0;j<dy;j++)for(let i=0;i<dx;i++)if(regions[(y+j)*w+x+i]!==area)u[j*dx+i]=v[j*dx+i]
@@ -211,10 +217,11 @@ $('#lock').onclick=()=>gate()
 function manage(){
  dialog('Dad mode','<label><input type=checkbox> Stay inside the lines</label><p><button id=add class=on>＋ Import picture</button><button id=pin>Change PIN</button></p><small>Pages and drawings stay on this device.</small><div id=manage></div>')
  let toggle=$('input');toggle.checked=stay;toggle.onchange=()=>{stay=toggle.checked;localStorage.joviStay=stay?'on':'off'}
- $('#pin').onclick=()=>gate(true);$('#add').onclick=importer
+ $('#pin').onclick=()=>gate(true);$('#add').onclick=()=>importer()
  pages.forEach((p,i)=>{
  let row=document.createElement('div');row.className='row';$('#manage').append(row)
  let img=new Image();img.src=p.thumb||p.line;row.append(img)
+ button(row,'Edit','Edit',()=>importer(p))
  if(i)button(row,'Move up','↑',()=>{let prev=pages[i-1];[p.order,prev.order]=[prev.order,p.order];pages[i-1]=p;pages[i]=prev;save(p);save(prev);manage();gallery()})
  if(p.art){
  button(row,'Export','Save PNG',async()=>{
@@ -229,22 +236,43 @@ function manage(){
  }})
  })
 }
-function importer(){
- dialog('Add a page','<input type=file accept="image/*"><small>Choose a black-and-white drawing from Photos or Files.</small><div id=options hidden><label>Darkness <input type=range min=20 max=248 value=165></label><br><label>Close gaps <input type=range min=0 max=6 value=1></label><small>Changing sliders resets repairs. Test colors disappear when saved.</small><button id=test>Test fill</button><button id=pen>Repair pen</button><canvas id=preview></canvas><button id=accept class=on>Add to book</button></div><button id=back>Back</button>')
+function importer(page){
+ dialog(page?'Edit outlines':'Add a page',
+ (page?'<small>Edits change the outlines only. Your coloring stays saved.</small>':'<input type=file accept="image/*"><small>Choose a black-and-white drawing from Photos or Files.</small>')+
+ '<div id=options hidden><div id=cleanup><label>Darkness <input type=range min=20 max=248 value=165></label><br><label>Close gaps <input type=range min=0 max=6 value=1></label><small>Changing sliders resets repairs.</small></div><button id=test>Test fill</button><button id=pen>Repair pen</button><button id=white>White out</button><br><label>Size <input id=size type=range min=3 max=90 value=24></label><button id=reverse disabled>Undo</button><canvas id=preview></canvas><button id=accept class=on>'+(page?'Save changes':'Add to book')+'</button></div><button id=back>Cancel</button>')
  $('#back').onclick=manage
- $('input').onchange=async e=>{
- let file=e.target.files[0];if(!file)return
- let url=URL.createObjectURL(file),img
- try{img=await decode(url)}catch{return alert('Try a PNG or JPEG.')}finally{URL.revokeObjectURL(url)}
- let scale=1000/Math.max(img.width,img.height),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale))
- let c=$('#preview');if(!c)return
+ const c=$('#preview')
+ let version=0
+ if(page)loadPicture(page.line)
+ else $('input').onchange=e=>{
+ let file=e.target.files[0]
+ if(file)loadPicture(URL.createObjectURL(file))
+ }
+ async function loadPicture(url){
+ const ticket=++version
+ let img,art
+ try{img=await decode(url);if(page?.art)art=await decode(page.art)}
+ catch{return alert('Could not open this picture. Try a PNG or JPEG.')}
+ finally{if(!page)URL.revokeObjectURL(url)}
+ if(c!==$('#preview')||ticket!==version)return
+ let scale=page?1:1000/Math.max(img.width,img.height),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale))
  c.width=w;c.height=h
- let g=c.getContext('2d'),line=canvas(w,h),l=line.getContext('2d'),[dark,gap]=panel.querySelectorAll('[type=range]')
- g.fillStyle='white';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h)
- let source=g.getImageData(0,0,w,h).data,repair=false,start=null
+ let g=c.getContext('2d'),line=canvas(w,h),l=line.getContext('2d'),[dark,gap,size]=panel.querySelectorAll('[type=range]')
+ let history=[],reverse=$('#reverse'),active,start=null,brush={pen:8,white:36}
  $('#options').hidden=false
+ $('#cleanup').hidden=!!page
  function show(){g.clearRect(0,0,w,h);g.drawImage(line,0,0)}
+ reverse.disabled=true
+ reverse.onclick=()=>{
+ if(!history.length)return
+ l.putImageData(history.pop(),0,0);reverse.disabled=!history.length;show()
+ }
+ if(page)l.drawImage(img,0,0)
+ else{
+ g.fillStyle='white';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h)
+ let source=g.getImageData(0,0,w,h).data
  function clean(){
+ history=[];reverse.disabled=true
  let d=l.createImageData(w,h),threshold=+dark.value
  for(let i=0;i<source.length;i+=4)if((source[i]+source[i+1]*2+source[i+2])/4<threshold)d.data[i+3]=255
  for(let n=0;n<+gap.value;n++){
@@ -254,19 +282,37 @@ function importer(){
  l.putImageData(d,0,0);show()
  }
  dark.oninput=gap.oninput=clean;clean()
- function tool(on){repair=on;$('#pen').classList.toggle('on',on);$('#test').classList.toggle('on',!on);show()}
- $('#pen').onclick=()=>tool(true);$('#test').onclick=()=>tool(false);tool(false)
+ }
+ function tool(name){
+ active=name
+ for(let id of ['test','pen','white'])$('#'+id).classList.toggle('on',id===name)
+ size.disabled=name==='test';size.value=brush[name]||24;show()
+ }
+ size.oninput=()=>brush[active]=+size.value
+ for(let id of ['test','pen','white'])$('#'+id).onclick=()=>tool(id)
+ tool('test')
  c.onpointerdown=e=>{
  if(!e.isPrimary)return
  let p=point(c,e)
- if(repair){start=p;c.setPointerCapture(e.pointerId);c.onpointermove(e)}
- else{let map=label(line),id=map[Math.floor(p[1])*w+Math.floor(p[0])];show();if(id)flood(g,map,id,'#6bd4ea')}
+ if(active==='test'){
+ let map=label(line),id=map[Math.floor(p[1])*w+Math.floor(p[0])]
+ show();if(id)flood(g,map,id,'#6bd4ea');return
  }
- c.onpointermove=e=>{if(start&&e.isPrimary){let p=point(c,e);stroke(l,start,p,8,'black');start=p;show()}}
+ history.push(l.getImageData(0,0,w,h));if(history.length>8)history.shift()
+ reverse.disabled=false;start=p;c.setPointerCapture(e.pointerId);c.onpointermove(e)
+ }
+ c.onpointermove=e=>{if(start&&e.isPrimary){let p=point(c,e);stroke(l,start,p,brush[active],active==='white'?null:'black');start=p;show()}}
  c.onlostpointercapture=()=>start=null
  $('#accept').onclick=()=>{
- let p={id:String(Date.now()),line:line.toDataURL(),order:pages[0].order-1}
- pages.unshift(p);save(p);gallery();manage()
+ let p=page||{id:String(Date.now()),order:pages[0].order-1}
+ p.line=line.toDataURL()
+ if(art){
+ let k=360/Math.max(w,h),t=canvas(w*k,h*k),ctx=t.getContext('2d')
+ ctx.drawImage(art,0,0,t.width,t.height);ctx.drawImage(line,0,0,t.width,t.height)
+ p.thumb=t.toDataURL()
+ }
+ if(!page)pages.unshift(p)
+ save(p);gallery();manage()
  }
  }
 }

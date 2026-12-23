@@ -36,7 +36,6 @@ dialog:has(.guide){padding-bottom:0}dialog:has(.guide) .top{margin-bottom:10px}
 .timer{width:100%;font-size:16px}.running{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0}
 #live:not([hidden]),#alarm:not([hidden]){display:block;background:var(--g);color:var(--p);padding:12px 18px;border-radius:25px;margin:0 auto 12px}
 #alarm{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(95%,500px);z-index:9}
-body:has(#live:not([hidden])) #stage{height:clamp(415px,calc(100svh - 305px),550px)}
 .dish span{font-size:13px;text-align:right}
 summary{cursor:pointer;padding:12px 0}details{margin-bottom:12px}form{display:flex;align-items:center;gap:10px}form input{height:44px;width:80px;font-size:18px;background:var(--p);border:1px solid;color:var(--g)}
 @media(max-width:360px){.top small{letter-spacing:0}.counter{grid-template-columns:repeat(2,1fr)}}
@@ -76,4 +75,8 @@ summary{cursor:pointer;padding:12px 0}details{margin-bottom:12px}form{display:fl
 body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 dialog{padding-inline:max(22px,env(safe-area-inset-left,0px)) max(22px,env(safe-area-inset-right,0px))}
 dialog .top{padding-top:calc(12px + env(safe-area-inset-top,0px))}
-#stage{height:clamp(425px,calc(100svh - 250px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),610px)}
+/* Let the deck absorb changes to the controls, including a wrapped timer. */
+body{display:flex;flex-direction:column;height:100svh}
+body>header,body>nav,body>footer,body>#live{flex:none}
+#stage{flex:1 1 0;min-height:375px;max-height:610px;min-width:0}
+body:has(#live:not([hidden])) #stage{max-height:550px}

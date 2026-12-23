@@ -95,7 +95,9 @@ attach(i);const boxes=body.querySelectorAll("label input[type=checkbox]")
 boxes.forEach(b=>{b.checked=!!done[b.dataset.key];b.onchange=()=>{done[b.dataset.key]=b.checked;try{localStorage.christmas26=JSON.stringify(done)}catch{}}})
 q('.reset').onclick=()=>boxes.forEach(b=>{b.checked=false;b.onchange()})
 }
-window.onresize=resize
+// Resume and timer controls can resize the deck without a window resize.
+if (window.ResizeObserver) new ResizeObserver(resize).observe(stage)
+else window.addEventListener("resize",resize)
 build(0)
 import {install} from './cook.js?v=21'
 const {guide,attach,tableLinks}=install({show,body,dlg,openRecipe,meals,done,selectDish})

@@ -29,7 +29,7 @@ article small{color:#a03624}h2{font:bold italic clamp(31px,3.5vw,45px)/1 Georgia
 p{font:17px/27px 'Trebuchet MS',sans-serif;margin:14px 0}
 button,a{display:inline-block;cursor:pointer;border:none;color:inherit;text-decoration:none;background:none;padding:10px}
 #play{background:#d64126;color:white;box-shadow:0 5px #7b241a;border-radius:7px;font-size:19px;text-align:center;width:100%;padding:15px;margin:8px 0}
-#share{width:100%;margin-top:5px}button:hover,a:hover{filter:brightness(1.17);text-decoration:underline}
+#share{width:100%;margin-top:5px}@media(hover:hover){button:hover,a:hover{filter:brightness(1.17);text-decoration:underline}}
 select{font:inherit;background:#382822;color:#fff1cb;border:1px solid #886447;padding:6px;border-radius:4px}
 @media(max-width:750px){.row{flex-direction:column;gap:32px}.tv,article{width:100%}main{max-width:540px;padding-top:24px}header small{display:none}header{justify-content:center;margin-bottom:22px}header:before{width:36px;height:28px}h1{font-size:8vw}.tv{padding:10px}footer{margin:9px;font-size:11px}.screen{border-width:6px}article{transform:rotate(-1deg);padding:23px 19px 10px}p{font-size:16px;margin:7px 0}h2{margin:7px 0}}
 
@@ -49,7 +49,8 @@ html.shelf-open{overflow:hidden}
 .shelf-open #sheet{transform:none}
 #sheet.drag{transition:none}
 #pull{flex:none;position:relative;display:flex;align-items:center;gap:12px;width:100%;height:var(--peek);padding:12px 20px 0;color:#ffc46d;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#pull:hover{text-decoration:none}
+@media(hover:hover){#pull:hover{text-decoration:none}}
+.cart:active{filter:brightness(1.2)}
 #pull:before{content:'';position:absolute;top:9px;left:calc(50% - 22px);width:44px;height:5px;border-radius:3px;background:#b9774a}
 #count{padding:3px 8px;border-radius:4px;background:#120804;color:#fff1cb}
 #pull svg{width:20px;margin-left:auto;transition:transform .3s}.shelf-open #pull svg{transform:rotate(180deg)}

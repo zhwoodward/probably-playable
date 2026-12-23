@@ -13,6 +13,20 @@ function show(game){
  $('#cover').hidden=!$('canvas').hidden
  for(const item of shelf.children)item.setAttribute('aria-pressed',item.dataset.id===game.id)
 }
+// Act on the first touch. iPhones can spend a first tap on hover and wait for a second one to click.
+let scrolledAt=-1e9
+function onTap(el,fn){
+ let start=null
+ el.addEventListener('touchstart',e=>{const t=e.touches[0];start=e.touches.length===1?[t.clientX,t.clientY,performance.now()-scrolledAt<120]:null},{passive:true})
+ el.addEventListener('touchcancel',()=>start=null)
+ el.addEventListener('touchend',e=>{
+ const t=e.changedTouches[0],from=start;start=null
+ if(!from||!e.cancelable||Math.hypot(t.clientX-from[0],t.clientY-from[1])>12)return
+ e.preventDefault() // no second click, which could land on Play behind the shelf
+ if(!from[2])fn() // a touch that only stops the scrolling is not a pick
+ },{passive:false})
+ el.addEventListener('click',fn)
+}
 function render(){
  shelf.replaceChildren()
  const list=games.filter(g=>!filter.value||g.author===filter.value)
@@ -23,7 +37,7 @@ function render(){
  button.innerHTML='<span><img alt=""></span>'
  button.querySelector('img').src=game.cover
  button.firstChild.append(game.title)
- button.onclick=()=>{show(game);history.replaceState(history.state,'','#'+game.id);closeShelf();scrollTo(0,0);$('#play').focus({preventScroll:true})}
+ onTap(button,()=>{show(game);history.replaceState(history.state,'','#'+game.id);closeShelf();scrollTo(0,0);$('#play').focus({preventScroll:true})})
  shelf.append(button)
  }
  if(!list.length){shelf.innerHTML='<div id="empty">No cartridges yet. Your move, Wes.</div>';return}
@@ -45,12 +59,14 @@ function setOpen(open){
 }
 function openShelf(){if(isOpen())return;setOpen(true);findPlace()}
 function closeShelf(){savePlace();setOpen(false)}
-$('#dim').onclick=closeShelf
+onTap($('#dim'),closeShelf)
+aisle.addEventListener('scroll',()=>scrolledAt=performance.now(),{passive:true})
 addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){closeShelf();pull.focus()}})
 addEventListener('pagehide',savePlace)
 
 // Tap the handle to toggle, or drag it either way.
-let drag=null,dragged=false
+let drag=null,dragged=false,handledAt=-1e9
+const toggle=()=>isOpen()?closeShelf():openShelf()
 pull.addEventListener('pointerdown',e=>{
  if(e.button)return
  dragged=false
@@ -69,14 +85,18 @@ pull.addEventListener('pointermove',e=>{
 function drop(e){
  if(!drag)return
  const d=drag;drag=null
- if(!dragged)return
  sheet.classList.remove('drag');sheet.style.transform=''
+ // A press that barely moved is a tap, even if the finger wobbled.
+ if(e.type==='pointerup'&&Math.abs(e.clientY-d.y)<16){handledAt=performance.now();toggle();return}
+ if(!dragged)return
+ handledAt=performance.now()
  const open=e.type==='pointercancel'?isOpen():Math.abs(d.speed)>.4?d.speed<0:d.at<d.max/2
  open?openShelf():closeShelf()
 }
 pull.addEventListener('pointerup',drop)
 pull.addEventListener('pointercancel',drop)
-pull.onclick=()=>{if(dragged){dragged=false;return}isOpen()?closeShelf():openShelf()}
+pull.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+pull.onclick=()=>{if(performance.now()-handledAt>700)toggle()} // keyboard and VoiceOver
 
 filter.onchange=()=>{render();aisle.scrollTop=place=0}
 window.onhashchange=showLinked

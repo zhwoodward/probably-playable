@@ -80,3 +80,15 @@ body{display:flex;flex-direction:column;height:100svh}
 body>header,body>nav,body>footer,body>#live{flex:none}
 #stage{flex:1 1 0;min-height:375px;max-height:610px;min-width:0}
 body:has(#live:not([hidden])) #stage{max-height:550px}
+.planLink{width:100%;margin-top:16px}
+.plan #toIndex,.task button{text-decoration:underline;text-underline-offset:4px;min-height:44px;font-size:14px;font-weight:600;text-align:left}
+.plan h1{margin-bottom:18px}
+.plan h3{margin:0}
+.plan .switcher{position:sticky;top:calc(70px + env(safe-area-inset-top,0px));background:var(--p);z-index:1;padding-top:6px}
+.plan .serveAt{justify-content:space-between;align-items:center}
+.plan input[type=time]{width:145px;height:auto;align-self:center;font:inherit;color:inherit;background:transparent;border:1px solid;border-radius:8px;min-height:44px;padding:5px}
+.task{border-top:1px solid;padding:15px 0 8px}
+.task label{font-size:18px;border:0;align-items:center;padding:8px 0;min-height:46px}
+.task p{margin:0 0 6px 31px}
+.task button{margin-left:31px}
+.task:has(:checked) b{text-decoration:line-through;font-weight:400}

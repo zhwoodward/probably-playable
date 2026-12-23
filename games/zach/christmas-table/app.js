@@ -1,3 +1,4 @@
+import {schedule} from "./schedule.js?v=23"
 import {art as images} from './illustrations.js'
 import {chart} from "./timing.js?v=14"
 import {Scene,PerspectiveCamera} from './three.js'
@@ -81,6 +82,7 @@ q('#menu').onclick=()=>{
 show('Recipe index','<h1>Two Christmas dinners</h1><p>4 adults · 2 kids</p>'+meals.map((m,i)=>((i===0||i===5)?'<h3>Christmas '+(i?'Day':'Eve')+'</h3>':'')+'<button class="row"><b>'+m[2]+'</b>'+m[4]+' ↗︎</button>').join(''))
 body.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{selectDish(i);openRecipe(i)})
 tableLinks()
+const plan=document.createElement("button");plan.className="solid planLink";plan.textContent="Cooking schedule · Dec 23–25 →";plan.onclick=()=>schedule({body,show,meals,openRecipe,selectDish});body.querySelector("h1").after(plan)
 }
 function selectDish(i){build(Number(i>=5),i>=5?i-5:i)}
 let done={}

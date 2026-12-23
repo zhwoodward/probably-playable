@@ -1,5 +1,7 @@
 const $=s=>document.querySelector(s), filter=$('select'), shelf=$('#shelf')
+let current
 function show(game){
+ current=game.id
  $('#tag').textContent=game.genre+' / By '+game.author
  $('h2').textContent=game.title
  $('#desc').textContent=game.description
@@ -21,19 +23,71 @@ function render(){
  button.innerHTML='<span><img alt=""></span>'
  button.querySelector('img').src=game.cover
  button.firstChild.append(game.title)
- button.onclick=()=>{show(game);location.hash=game.id;$('.tv').scrollIntoView({block:'nearest'})}
+ button.onclick=()=>{show(game);history.replaceState(history.state,'','#'+game.id);closeShelf();scrollTo(0,0);$('#play').focus({preventScroll:true})}
  shelf.append(button)
  }
  if(!list.length){shelf.innerHTML='<div id="empty">No cartridges yet. Your move, Wes.</div>';return}
- show(list.find(g=>'#'+g.id===location.hash)||list[0])
+ for(const item of shelf.children)item.setAttribute('aria-pressed',item.dataset.id===current)
 }
-filter.onchange=render
-window.onhashchange=render
+const showLinked=()=>show(games.find(g=>'#'+g.id===location.hash)||games[0])
+
+// The shelf sheet. Its place is saved because hiding the page during a game resets scrolling.
+const sheet=$('#sheet'),pull=$('#pull'),aisle=$('#aisle'),root=document.documentElement
+let place=null
+const isOpen=()=>root.classList.contains('shelf-open')
+function savePlace(){if(isOpen())place=aisle.scrollTop;if(place!==null)try{sessionStorage.setItem('shelf',JSON.stringify([place,filter.value]))}catch{}}
+function findPlace(){if(place===null)shelf.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'});else aisle.scrollTop=place}
+function setOpen(open){
+ root.classList.toggle('shelf-open',open)
+ pull.setAttribute('aria-expanded',open)
+ $('header').inert=$('.row').inert=open
+ $('#rack').inert=!open
+}
+function openShelf(){if(isOpen())return;setOpen(true);findPlace()}
+function closeShelf(){savePlace();setOpen(false)}
+$('#dim').onclick=closeShelf
+addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){closeShelf();pull.focus()}})
+addEventListener('pagehide',savePlace)
+
+// Tap the handle to toggle, or drag it either way.
+let drag=null,dragged=false
+pull.addEventListener('pointerdown',e=>{
+ if(e.button)return
+ dragged=false
+ drag={y:e.clientY,from:new DOMMatrix(getComputedStyle(sheet).transform).m42,max:sheet.offsetHeight-pull.offsetHeight-parseFloat(getComputedStyle(document.body).paddingBottom),last:e.clientY,time:e.timeStamp,speed:0}
+ pull.setPointerCapture(e.pointerId)
+})
+pull.addEventListener('pointermove',e=>{
+ if(!drag)return
+ const move=e.clientY-drag.y
+ if(!dragged&&Math.abs(move)<7)return
+ if(!dragged){dragged=true;sheet.classList.add('drag');if(!isOpen())findPlace()}
+ drag.speed=(e.clientY-drag.last)/Math.max(1,e.timeStamp-drag.time);drag.last=e.clientY;drag.time=e.timeStamp
+ drag.at=Math.min(drag.max,Math.max(0,drag.from+move))
+ sheet.style.transform=`translateY(${drag.at}px)`
+})
+function drop(e){
+ if(!drag)return
+ const d=drag;drag=null
+ if(!dragged)return
+ sheet.classList.remove('drag');sheet.style.transform=''
+ const open=e.type==='pointercancel'?isOpen():Math.abs(d.speed)>.4?d.speed<0:d.at<d.max/2
+ open?openShelf():closeShelf()
+}
+pull.addEventListener('pointerup',drop)
+pull.addEventListener('pointercancel',drop)
+pull.onclick=()=>{if(dragged){dragged=false;return}isOpen()?closeShelf():openShelf()}
+
+filter.onchange=()=>{render();aisle.scrollTop=place=0}
+window.onhashchange=showLinked
 $('#share').onclick=async()=>{
  const url=$('#play').href
  try{await navigator.clipboard.writeText(url);$('#share').textContent='Link copied!'}catch{prompt('Copy game link',url)}
 }
+try{const saved=JSON.parse(sessionStorage.getItem('shelf'));if(saved){place=saved[0];filter.value=saved[1]}}catch{}
 render()
+showLinked()
+setOpen(false)
 const ctx=$('canvas').getContext('2d')
 function title(){
 const c=ctx,box=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(Math.floor(x),Math.floor(y),w,h)},dot=(x,y,r,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,7);c.fill()}

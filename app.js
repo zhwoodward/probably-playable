@@ -12,7 +12,7 @@ function openGame(){
  const frame=document.createElement('iframe')
  frame.title=document.querySelector('h2').textContent
 
- frame.allow='fullscreen; autoplay'
+ frame.allow='fullscreen; autoplay; camera; web-share; screen-wake-lock'
  frame.src=launch.href
  if(launch.pathname.endsWith('/games/zach/jovi-doodles/')){
   themeMeta.content='#fff4db'

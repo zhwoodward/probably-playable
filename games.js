@@ -13,5 +13,10 @@ const games = [
    url:'games/zach/glow-frog-golf-3d/',
    cover:'games/zach/glow-frog-golf-3d/cover.svg',
    description:'Line up a shot from behind the frog and chase the pink flag. Choose Play 3D to jump straight into practice.',
-   controls:'Drag sideways to turn and up or down to set distance. Tap to lock, then tap at the top of the meter to hop.'}
+   controls:'Drag sideways to turn and up or down to set distance. Tap to lock, then tap at the top of the meter to hop.'},
+  {id:'take-pictures', title:'Take Pictures', author:'Zach', genre:'Camera',
+   url:'games/zach/take-pictures/',
+   cover:'games/zach/take-pictures/cover.svg',
+   description:'A camera for little hands. Snap away, try silly effects and look back at your pictures. Photos stay on your device.',
+   controls:'Tap the big yellow button. Grown-ups can hold the lock for 3 seconds to save photos.'}
 ]

@@ -1,0 +1,401 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17132a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Take Pictures">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Take Pictures</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="cover.svg">
+<style>
+:root{--ink:#2b2440;--night:#17132a;--yellow:#ffcd30;--blue:#37a6f5;--pink:#ff5f9e;--teal:#17b897;
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--night);color:var(--ink);font:500 17px/1.4 system-ui,-apple-system,sans-serif}
+[hidden]{display:none!important}
+.full{position:fixed;inset:0;min-height:100vh}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+svg{display:block;width:54%;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+img{-webkit-user-drag:none}
+/* Her side */
+#kid,#kid *{touch-action:none}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.01;pointer-events:none}
+#view{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#album{position:absolute;inset:0;background:var(--night)}
+#album>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.b{position:absolute;display:grid;place-items:center;width:78px;height:78px;border-radius:26px;border:5px solid #fff;box-shadow:0 5px 16px #0006}
+.main{width:118px;height:118px;border-radius:50%;border-width:8px;background:var(--yellow);bottom:calc(28px + var(--b));left:calc(50% - 59px)}
+.left{left:calc(24px + var(--l));bottom:calc(48px + var(--b))}
+.right{right:calc(24px + var(--r));bottom:calc(48px + var(--b))}
+.up{right:calc(24px + var(--r));bottom:calc(152px + var(--b))}
+.flip{background:var(--blue);color:#fff}.fx{background:var(--pink);color:#fff}.arrow{background:var(--teal);color:#fff}
+.pics{background:var(--teal);color:#fff;overflow:hidden}
+.pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#lock{position:absolute;top:calc(14px + var(--t));right:calc(14px + var(--r));width:48px;height:48px;display:grid;place-items:center;background:none;color:#fff;opacity:.6;filter:drop-shadow(0 1px 3px #000a)}
+#lock svg{width:22px}
+#lock svg.ring{position:absolute;inset:2px;width:44px;height:44px;transform:rotate(-90deg)}
+#lock circle{stroke-dasharray:100;stroke-dashoffset:100}
+#lock.on{opacity:1}#lock.on circle{stroke-dashoffset:0;transition:stroke-dashoffset 3s linear}
+/* Same spot on the phone itself when the screen turns */
+.r90 .main{right:calc(28px + var(--r));left:auto;bottom:auto;top:calc(50% - 59px)}
+.r90 .left{left:auto;right:calc(48px + var(--r));bottom:calc(20px + var(--b))}
+.r90 .right{right:calc(48px + var(--r));bottom:auto;top:calc(20px + var(--t))}
+.r90 .up{right:calc(152px + var(--r));bottom:auto;top:calc(20px + var(--t))}
+.r90 #lock{right:auto;left:calc(14px + var(--l))}
+.r270 .main{left:calc(28px + var(--l));bottom:auto;top:calc(50% - 59px)}
+.r270 .left{left:calc(48px + var(--l));bottom:auto;top:calc(20px + var(--t))}
+.r270 .right{right:auto;left:calc(48px + var(--l));bottom:calc(20px + var(--b))}
+.r270 .up{right:auto;left:calc(152px + var(--l));bottom:calc(20px + var(--b))}
+.r270 #lock{top:auto;bottom:calc(14px + var(--b))}
+.fly{position:absolute;object-fit:cover;border-radius:26px;pointer-events:none}
+/* Cards */
+.card{display:grid;place-content:center;justify-items:center;gap:16px;padding:calc(20px + var(--t)) 28px calc(20px + var(--b));text-align:center;background:var(--night);color:#fff}
+.card h1{margin:0;font-size:26px;line-height:1.2}.card p{margin:0;max-width:32ch;color:#d9d4e8;text-wrap:pretty}
+.card>svg,.card>img{width:92px}
+.btn{min-height:50px;padding:0 22px;border-radius:16px;background:var(--yellow);color:var(--ink);font-weight:700}
+.btn.plain{background:#ece9f4}.btn.stop{background:#c7284f;color:#fff}.btn:disabled{opacity:.45}
+#wait svg{animation:pulse 1.4s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.35}}
+/* Parent side */
+#gate{background:#17132aee}
+#sum{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums}
+#typed{display:inline-block;min-width:62px;border-bottom:4px solid var(--yellow)}
+#pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+#pad button{height:60px;border-radius:16px;background:#383153;color:#fff;font-size:24px;font-weight:700;display:grid;place-items:center;touch-action:manipulation}
+#pad svg{width:28px}#pad .go{background:var(--yellow);color:var(--ink);font-size:20px}
+#parent{background:#f7f6fb;display:flex;flex-direction:column}
+#parent header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + var(--t)) calc(18px + var(--r)) 12px calc(18px + var(--l))}
+#parent h1{margin:0;font-size:26px}
+#scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 calc(18px + var(--r)) 24px calc(18px + var(--l))}
+#scroll p{margin:0 0 14px;color:#5d5670}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.tile{position:relative;aspect-ratio:3/4}
+.tile>button:first-child{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;overflow:hidden;background:#dcd8e8}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tile .tick{position:absolute;right:7px;top:7px;width:28px;height:28px;border-radius:50%;background:#0006;border:2px solid #fff;color:#0000;display:grid;place-items:center}
+.tile .tick svg{width:17px;stroke-width:4}
+.tile [aria-pressed=true]{box-shadow:0 0 0 4px var(--teal)}.tile [aria-pressed=true] .tick{background:var(--teal);color:#fff}
+.tile .big{position:absolute;left:0;bottom:0;width:44px;height:44px;background:none;color:#fff;display:grid;place-items:center;filter:drop-shadow(0 1px 3px #000)}
+.tile .big svg{width:20px}
+details{margin-top:22px;padding:14px 16px;border-radius:16px;background:#ece9f4}
+summary{font-weight:700;cursor:pointer}details ol{margin:10px 0 4px;padding-left:22px}details li{margin:7px 0}
+#clear{margin-top:18px;color:#b01f45;background:none;font-weight:700;min-height:44px}
+#bar{padding:12px calc(18px + var(--r)) calc(12px + var(--b)) calc(18px + var(--l));background:#fff;border-top:1px solid #dcd8e8;display:flex;flex-wrap:wrap;gap:10px}
+#bar .btn{flex:1 0 auto}#bar p{flex-basis:100%;margin:0;color:#5d5670}
+#zoom{background:#000}
+#zoom img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default}
+#zoom .btn{position:absolute;top:calc(14px + var(--t));right:calc(16px + var(--r))}
+#zoom p{position:absolute;left:0;right:0;bottom:calc(18px + var(--b));margin:0;text-align:center;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
+#ask{background:#17132acc}
+#ask>div{background:#fff;color:var(--ink);border-radius:22px;padding:24px;display:grid;gap:12px;width:min(320px,82vw)}
+#ask p{color:#5d5670}
+@media(max-height:480px){#gate{grid-template-columns:auto auto;align-items:center;gap:8px 36px}#gate h1,#gate .cancel{grid-column:1}#pad{grid-column:2;grid-row:1/4;gap:8px}#pad button{height:52px}}
+</style></head><body>
+<div id="kid" class="full">
+ <video id="video" playsinline muted autoplay></video><canvas id="view"></canvas><div id="flash"></div>
+ <div id="cam">
+  <button class="b main" id="shoot" aria-label="Take a picture"></button>
+  <button class="b left pics" id="pics" aria-label="Look at pictures"></button>
+  <button class="b right flip" id="flip" aria-label="Turn the camera around"></button>
+  <button class="b up fx" id="fx" aria-label="Silly effects"></button>
+ </div>
+ <div id="album" hidden><img alt="" draggable="false">
+  <button class="b left arrow" id="prev" aria-label="Picture before"></button>
+  <button class="b main" id="back" aria-label="Back to the camera"></button>
+  <button class="b right arrow" id="next" aria-label="Next picture"></button>
+ </div>
+ <button id="lock" aria-label="Parents: hold for 3 seconds"></button>
+</div>
+<div id="wait" class="full card"></div>
+<div id="off" class="full card" hidden><span id="offIcon"></span><h1>The camera is off</h1><p id="offText"></p><button class="btn" id="retry">Try the camera again</button><button class="btn plain" id="offPhotos">Parent area</button></div>
+<div id="install" class="full card" hidden><img src="cover.svg" alt="" style="border-radius:22px"><h1>Add it to your Home Screen</h1><p>In Safari, tap Share, then Add to Home Screen. Open Take Pictures from the new icon so it fills the screen. Photos taken here in the browser stay here.</p><button class="btn" id="here">Use it here for now</button></div>
+<div id="gate" class="full card" hidden><h1>For parents</h1><div id="sum"><span id="q"></span> = <span id="typed" aria-live="polite"></span></div><div id="pad"></div><button class="btn plain cancel" id="gateNo">Back to the camera</button></div>
+<div id="parent" class="full" hidden>
+ <header><h1>Photos</h1><button class="btn plain" id="done">Back to the camera</button></header>
+ <div id="scroll"><p id="count"></p><div id="grid"></div><button id="clear">Delete all photos</button>
+  <details><summary>Set up Guided Access</summary><ol>
+   <li>In iPhone Settings, open Accessibility, then Guided Access. Turn it on and set a passcode.</li>
+   <li>Open Take Pictures and wait until you see the live camera.</li>
+   <li>Triple-click the side button. In Options, turn off Side Button, Volume Buttons and Motion, then tap Start.</li>
+   <li>When you get the phone back, triple-click again to end it. End it before saving photos.</li></ol></details></div>
+ <div id="bar"><p id="hint" role="status"></p><button class="btn" id="save"></button><button class="btn plain" id="del"></button></div>
+</div>
+<div id="zoom" class="full" hidden><img alt="Full size photo"><button class="btn plain" id="zoomNo">Close</button><p>Hold the photo to save just this one</p></div>
+<div id="ask" class="full card" hidden><div role="alertdialog" aria-labelledby="askT"><h1 id="askT"></h1><p>This can't be undone.</p><button class="btn stop" id="askYes">Delete</button><button class="btn plain" id="askNo">Keep</button></div></div>
+<script>
+const $=s=>document.querySelector(s),KEEP=200,GAP=1000
+const kid=$('#kid'),video=$('#video'),view=$('#view'),album=$('#album'),cam=$('#cam')
+const calm=matchMedia('(prefers-reduced-motion: reduce)')
+const icon=d=>`<svg viewBox="0 0 32 32" aria-hidden="true">${d.split('~').map(p=>`<path d="${p}"/>`).join('')}</svg>`
+const I={camera:'M5 10h5l2-4h8l2 4h5v16H5z~M16 13a5 5 0 1 0 .01 0',pics:'M5 6h22v20H5z~M5 22l7-8 6 7 4-4 5 5~M21 11h.1',flip:'M6 14a10.5 10.5 0 0 1 19-3~M26 5v7h-7~M26 18a10.5 10.5 0 0 1-19 3~M6 27v-7h7',
+star:'M16 4l3.6 8.2 8.9.9-6.7 6 2 8.8L16 23.3l-7.8 4.6 2-8.8-6.7-6 8.9-.9z',prev:'M20 6L10 16l10 10',next:'M12 6l10 10-10 10',lock:'M7 14h18v13H7z~M11 14V9.5a5 5 0 0 1 10 0V14',
+tick:'M6 17l7 7L26 9',big:'M19 5h8v8~M27 5l-9 9~M13 27H5v-8~M5 27l9-9',back:'M12 7h16v18H12l-8-9z~M17 13l6 6~M23 13l-6 6',off:'M5 10h5l2-4h8l2 4h5v16H5z~M4 4l24 24'}
+$('#pics').innerHTML=icon(I.pics);$('#flip').innerHTML=icon(I.flip);$('#fx').innerHTML=icon(I.star)
+$('#prev').innerHTML=icon(I.prev);$('#next').innerHTML=icon(I.next);$('#back').innerHTML=icon(I.camera)
+$('#lock').innerHTML=icon(I.lock)+'<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" pathLength="100"/></svg>'
+$('#wait').innerHTML=icon(I.camera);$('#offIcon').innerHTML=icon(I.off);$('#offIcon').firstChild.style.width='92px'
+
+/* ---------- photo storage: this phone only ---------- */
+let db,ids=[],memory=new Map
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
+const store=m=>db.transaction('photos',m).objectStore('photos')
+async function openDb(){
+ try{
+  const r=indexedDB.open('take-pictures',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'})
+  db=await req(r);ids=await req(store('readonly').getAllKeys());navigator.storage?.persist?.().catch(()=>{})
+ }catch(e){console.warn('Photos will not be kept after closing',e);db=null}
+}
+const getPhoto=async id=>memory.get(id)||(db?await req(store('readonly').get(id)):null)
+async function removePhotos(list){
+ const gone=new Set(list);ids=ids.filter(i=>!gone.has(i));list.forEach(i=>memory.delete(i))
+ if(db)await new Promise((ok,no)=>{const t=db.transaction('photos','readwrite');list.forEach(i=>t.objectStore('photos').delete(i));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})
+}
+async function addPhoto(p){
+ const put=()=>new Promise((ok,no)=>{const t=db.transaction('photos','readwrite');t.objectStore('photos').put(p);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})
+ try{if(!db)throw 0;await put()}
+ catch{try{if(!db)throw 0;await removePhotos(ids.slice(0,20));await put()}catch{memory.set(p.id,p)}}
+ ids.push(p.id)
+ const most=db&&!memory.size?KEEP:30
+ if(ids.length>most)await removePhotos(ids.slice(0,ids.length-most)).catch(()=>{})
+}
+const url=buf=>URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))
+let coverUrl
+async function showCover(){
+ const id=ids.at(-1),p=id&&await getPhoto(id).catch(()=>null)
+ if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=null
+ $('#pics').innerHTML=icon(I.pics)
+ if(p){const i=new Image;i.alt='';i.src=coverUrl=url(p.thumb);$('#pics').append(i)}
+}
+
+/* ---------- drawing the camera, with silly effects ---------- */
+const FX=5;let effect=0,gl,prog,U,mirror=false
+const frag=`precision highp float;varying vec2 v;uniform sampler2D s;uniform vec2 crop;uniform float mir,asp,t;uniform int fx;
+void main(){vec2 d=(v-.5)*vec2(asp,1.);
+if(fx==2){d.x+=sin(d.y*11.+t*1.6)*.055;d.y+=sin(d.x*13.+t*1.2)*.04;}
+if(fx==3){float R=.5*max(asp,.62),r=length(d)/R;if(r<1.)d*=mix(.32,1.,r*r);}
+if(fx==4){float r=length(d),g=1.0471976,a=abs(mod(atan(d.y,d.x)+t*.12,g)-g*.5);d=r*vec2(cos(a),sin(a));}
+vec2 p=d/vec2(asp,1.)+.5;p=1.-abs(1.-mod(p,2.));if(mir>.5)p.x=1.-p.x;
+vec3 c=texture2D(s,(p-.5)*crop+.5).rgb;
+if(fx==1){float l=dot(c,vec3(.3,.59,.11));vec3 h=.5+.5*cos(6.2832*(l*.9+v.y*.35+t*.05+vec3(0.,.33,.67)));c=mix(c,h*(.3+l),.82);}
+gl_FragColor=vec4(c,1.);}`
+function initGl(){
+ gl=view.getContext('webgl',{alpha:false,antialias:false});if(!gl)return
+ const sh=(k,src)=>{const o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(gl.getShaderInfoLog(o));return o}
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,frag))
+ gl.linkProgram(prog);gl.useProgram(prog)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+ const a=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0)
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+ for(const [k,x] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,x)
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true)
+ U=Object.fromEntries(['crop','mir','asp','t','fx'].map(n=>[n,gl.getUniformLocation(prog,n)]))
+}
+view.addEventListener('webglcontextlost',e=>e.preventDefault())
+view.addEventListener('webglcontextrestored',initGl)
+initGl()
+function draw(){
+ const vw=video.videoWidth,vh=video.videoHeight,sw=kid.clientWidth,sh=kid.clientHeight
+ if(!vw||!sw||video.readyState<2||!gl||gl.isContextLost())return false
+ const want=sw/sh,have=vw/vh,crop=want<have?[want/have,1]:[1,have/want]
+ let w=vw*crop[0],h=vh*crop[1],k=Math.min(1,1920/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k)
+ if(view.width!==w||view.height!==h){view.width=w;view.height=h}
+ gl.viewport(0,0,w,h);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video)
+ gl.uniform2f(U.crop,...crop);gl.uniform1f(U.mir,mirror?1:0);gl.uniform1f(U.asp,want);gl.uniform1f(U.t,performance.now()/1000%1000);gl.uniform1i(U.fx,effect)
+ gl.drawArrays(gl.TRIANGLES,0,3);return true
+}
+let drawn=-1
+function loop(){
+ requestAnimationFrame(loop)
+ if(!live||document.hidden||!album.hidden||!$('#parent').hidden)return
+ if(!effect&&video.currentTime===drawn&&view.width/view.height-kid.clientWidth/kid.clientHeight<.01&&kid.clientWidth/kid.clientHeight-view.width/view.height<.01)return
+ drawn=video.currentTime;draw()
+}
+
+/* ---------- the camera itself ---------- */
+let stream,facing='environment',live=false,busy=false
+async function openCamera(side){
+ stream?.getTracks().forEach(t=>t.stop())
+ const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:side,width:{ideal:1920},height:{ideal:1080}}})
+ stream=s;s.getVideoTracks()[0].addEventListener('ended',()=>{if(stream===s&&!document.hidden)start()})
+ video.srcObject=s
+ await Promise.race([new Promise(ok=>{video.requestVideoFrameCallback?video.requestVideoFrameCallback(ok):video.addEventListener('loadeddata',ok,{once:true});video.play().catch(()=>{})}),new Promise((_,no)=>setTimeout(no,6000,Error('no picture')))])
+ facing=side;mirror=side==='user';drawn=-1
+}
+let warmed=false
+async function start(){
+ if(busy)return;busy=true;live=false
+ $('#off').hidden=true;if(!warmed)$('#wait').hidden=false
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('none')
+  // First open: try both cameras now, so any permission pop-up comes up while a parent has the phone.
+  if(!warmed){await openCamera('user').catch(e=>{if(e.name==='NotAllowedError')throw e})}
+  await openCamera(warmed?facing:'environment');warmed=true;live=true
+ }catch(e){
+  console.warn(e)
+  $('#offText').textContent=e.name==='NotAllowedError'?'Grown-ups: this app needs the camera. Try again and choose Allow. If it does not ask, close the app and open it again.':'Grown-ups: the camera did not start. Close any other app that is using it, then try again.'
+  if($('#gate').hidden&&$('#parent').hidden)goCamera()
+  $('#off').hidden=false
+ }
+ $('#wait').hidden=true;busy=false
+}
+async function flip(){
+ if(busy||!live)return;busy=true;live=false;const was=facing
+ try{await openCamera(was==='user'?'environment':'user');live=true}catch{try{await openCamera(was);live=true}catch{}}
+ busy=false;if(!live)start()
+}
+let lastTime=-1,stuck=0,awake
+async function stayAwake(){if(document.hidden||awake)return;try{awake=await navigator.wakeLock.request('screen');awake.addEventListener('release',()=>awake=null)}catch{}}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden||!warmed)return
+ stayAwake();stuck=0
+ if(stream?.getVideoTracks()[0]?.readyState==='live')video.play().catch(()=>{});else start()
+})
+setInterval(()=>{
+ if(live&&!document.hidden){ // a frozen picture gets one restart every 10 seconds
+  if(stream.getVideoTracks()[0]?.readyState!=='live')start()
+  else if(video.currentTime===lastTime){if(++stuck===4)video.play().catch(()=>{});if(stuck>=10){stuck=0;start()}}else stuck=0
+  lastTime=video.currentTime
+ }
+ const idle=Date.now()-touched
+ if(!album.hidden&&idle>20000)goCamera()
+ if(!$('#gate').hidden&&idle>20000)$('#gate').hidden=true
+ if(!$('#parent').hidden&&!sharing&&idle>180000)closeParent()
+},1000)
+
+/* ---------- her buttons ---------- */
+let touched=Date.now(),sharing=false
+addEventListener('pointerdown',()=>{touched=Date.now();stayAwake()},true)
+addEventListener('scroll',()=>touched=Date.now(),true)
+const bounce=el=>el.animate([{scale:1},{scale:.84},{scale:1.07},{scale:1}],{duration:260,easing:'ease-out'})
+// Works on first touch, so a long or sliding press still counts. click with detail 0 is keyboard or VoiceOver.
+function tap(el,fn){el.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();bounce(el);fn()});el.addEventListener('click',e=>{if(!e.detail){bounce(el);fn()}})}
+let lastShot=0
+async function shoot(){
+ const now=Date.now()
+ if(!live||now-lastShot<GAP||!draw())return
+ lastShot=now
+ const c=document.createElement('canvas');c.width=view.width;c.height=view.height;c.getContext('2d').drawImage(view,0,0)
+ const s=document.createElement('canvas'),k=300/Math.min(c.width,c.height);s.width=c.width*k;s.height=c.height*k;s.getContext('2d').drawImage(c,0,0,s.width,s.height)
+ $('#flash').animate([{opacity:.32},{opacity:0}],{duration:240,easing:'ease-out'})
+ fly(s)
+ const blob=(x,q)=>new Promise((ok,no)=>x.toBlob(b=>b?b.arrayBuffer().then(ok,no):no(Error('no photo')),'image/jpeg',q))
+ try{
+  const [full,thumb]=await Promise.all([blob(c,.9),blob(s,.8)])
+  await addPhoto({id:Math.max(now,(ids.at(-1)||0)+1),full,thumb});await showCover()
+ }catch(e){console.warn(e)}
+}
+function fly(s){
+ if(calm.matches)return
+ const to=$('#pics').getBoundingClientRect(),W=kid.clientWidth,H=kid.clientHeight,w=W*.72,h=H*.72
+ s.className='fly';kid.append(s)
+ s.animate([{left:(W-w)/2+'px',top:(H-h)/2+'px',width:w+'px',height:h+'px',opacity:1},{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',opacity:.9}],{duration:480,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).finished.finally(()=>{s.remove();bounce($('#pics'))})
+}
+tap($('#shoot'),shoot);tap($('#flip'),flip)
+tap($('#fx'),()=>{effect=(effect+1)%FX;if(!calm.matches)$('#fx').firstChild.animate([{rotate:'0deg'},{rotate:'72deg'}],{duration:300,easing:'ease-out'})})
+let at=0,picUrl,turn=0
+async function showPic(i){
+ if(!ids.length)return goCamera()
+ at=(i+ids.length)%ids.length;const mine=++turn,p=await getPhoto(ids[at]).catch(()=>null)
+ if(mine!==turn||album.hidden||!p)return
+ const old=picUrl,img=album.querySelector('img');img.src=picUrl=url(p.full);if(old)URL.revokeObjectURL(old)
+ $('#prev').hidden=$('#next').hidden=ids.length<2
+}
+function goCamera(){album.hidden=true;cam.hidden=$('#lock').hidden=false;turn++;album.querySelector('img').removeAttribute('src');if(picUrl)URL.revokeObjectURL(picUrl);picUrl=null}
+tap($('#pics'),()=>{if(!ids.length)return;touched=Date.now();album.hidden=false;cam.hidden=$('#lock').hidden=true;showPic(ids.length-1)})
+tap($('#back'),goCamera);tap($('#next'),()=>showPic(at-1));tap($('#prev'),()=>showPic(at+1))
+let swipe
+album.addEventListener('pointerdown',e=>swipe=e.target.closest('button')?null:e.clientX)
+album.addEventListener('pointerup',e=>{if(swipe==null)return;const d=e.clientX-swipe;swipe=null;if(Math.abs(d)>40)showPic(at+(d<0?-1:1))})
+
+/* No zoom, no hold-to-highlight, no menus. The outer edge stays free for the arcade's swipe back. */
+kid.addEventListener('touchstart',e=>{const x=e.changedTouches[0].clientX;if(x>24&&x<innerWidth-24&&e.cancelable)e.preventDefault()},{passive:false})
+kid.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+for(const n of ['gesturestart','gesturechange','dblclick','selectstart','dragstart'])document.addEventListener(n,e=>e.preventDefault(),{passive:false})
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('#zoom'))e.preventDefault()})
+function turnLayout(){
+ const a=screen.orientation?.angle??((window.orientation||0)+360)%360,wide=innerWidth>innerHeight
+ kid.classList.toggle('r90',wide&&a===90);kid.classList.toggle('r270',wide&&a===270)
+}
+addEventListener('resize',turnLayout);screen.orientation?.addEventListener?.('change',turnLayout);turnLayout()
+
+/* ---------- parent area ---------- */
+const lock=$('#lock');let holding
+const letGo=()=>{clearTimeout(holding);holding=null;lock.classList.remove('on')}
+const hold=()=>{letGo();lock.classList.add('on');holding=setTimeout(()=>{letGo();openGate()},3000)}
+lock.addEventListener('pointerdown',e=>{e.preventDefault();lock.setPointerCapture(e.pointerId);hold()})
+for(const n of ['pointerup','pointercancel','keyup','blur'])lock.addEventListener(n,letGo)
+lock.addEventListener('pointermove',e=>{const r=lock.getBoundingClientRect();if(holding&&(e.clientX<r.left-20||e.clientX>r.right+20||e.clientY<r.top-20||e.clientY>r.bottom+20))letGo()})
+lock.addEventListener('keydown',e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter'))hold()})
+let answer,typed
+$('#pad').innerHTML=[1,2,3,4,5,6,7,8,9,'x',0,'go'].map(k=>k==='x'?`<button data-k="x" aria-label="Erase">${icon(I.back)}</button>`:k==='go'?'<button data-k="go" class="go">Go</button>':`<button data-k="${k}">${k}</button>`).join('')
+function openGate(){
+ const n=()=>3+Math.floor(Math.random()*7),a=n(),b=n();answer=a*b;typed='';touched=Date.now()
+ $('#q').textContent=`${a} × ${b}`;$('#typed').textContent='\u00a0';$('#gate').hidden=false
+}
+$('#pad').addEventListener('click',e=>{
+ const k=e.target.closest('button')?.dataset.k;if(!k)return
+ if(k==='go'){if(!typed)return;$('#gate').hidden=true;if(+typed===answer)openParent();return}
+ typed=k==='x'?typed.slice(0,-1):(typed+k).slice(0,3);$('#typed').textContent=typed||'\u00a0'
+})
+$('#gateNo').onclick=()=>$('#gate').hidden=true
+const picked=new Map;let thumbs=[]
+const many=n=>n===1?'1 photo':n+' photos'
+function bar(note){
+ const n=picked.size,ready=[...picked.values()].every(Boolean)
+ $('#save').hidden=$('#del').hidden=!n;$('#save').disabled=!ready||sharing;$('#save').textContent='Save '+many(n);$('#del').textContent='Delete '+n
+ $('#hint').textContent=note||(n?'After tapping Save, choose Save Image'+(n>1?'s':'')+' to add '+(n>1?'them':'it')+' to Photos.':ids.length?'Tap the photos you want to save.':'Pictures she takes will show up here.')
+}
+async function openParent(){
+ goCamera();$('#parent').hidden=false;$('#scroll').scrollTop=0;await fillGrid();bar()
+}
+async function fillGrid(){
+ thumbs.forEach(u=>URL.revokeObjectURL(u));thumbs=[];picked.clear();$('#grid').replaceChildren()
+ $('#count').textContent=ids.length?`${many(ids.length)}, newest first. They are only in this app on this phone, and it keeps the newest ${KEEP}.`:'No photos yet.'
+ $('#clear').hidden=!ids.length
+ for(const [n,id] of [...ids].reverse().entries()){
+  const p=await getPhoto(id).catch(()=>null);if(!p||$('#parent').hidden)continue
+  const d=document.createElement('div'),u=url(p.thumb);thumbs.push(u);d.className='tile'
+  d.innerHTML=`<button aria-pressed="false" aria-label="Photo ${n+1}"><img alt="" src="${u}"><span class="tick">${icon(I.tick)}</span></button><button class="big" aria-label="View photo ${n+1}">${icon(I.big)}</button>`
+  const [sel,big]=d.children
+  sel.onclick=async()=>{
+   if(picked.has(id)){picked.delete(id);sel.setAttribute('aria-pressed',false);return bar()}
+   // Load the full photo now. iPhone only opens the share sheet right after a tap.
+   picked.set(id,null);sel.setAttribute('aria-pressed',true);bar()
+   const f=await getPhoto(id).catch(()=>null);if(!picked.has(id))return
+   if(f)picked.set(id,new File([f.full],`take-pictures-${id}.jpg`,{type:'image/jpeg',lastModified:id}));else{picked.delete(id);sel.setAttribute('aria-pressed',false)}
+   bar()
+  }
+  big.onclick=async()=>{const f=await getPhoto(id).catch(()=>null);if(!f)return;const i=$('#zoom img');if(i.src)URL.revokeObjectURL(i.src);i.src=url(f.full);$('#zoom').hidden=false}
+  $('#grid').append(d)
+ }
+}
+$('#zoomNo').onclick=()=>{$('#zoom').hidden=true;URL.revokeObjectURL($('#zoom img').src);$('#zoom img').removeAttribute('src')}
+$('#save').onclick=async()=>{
+ const files=[...picked.values()];let note
+ sharing=true
+ try{
+  if(navigator.canShare?.({files})){const p=navigator.share({files});bar();await p;note='Done. The photos are still here too, until you delete them.'}
+  else{for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}note='Sent to your downloads.'}
+ }catch(e){if(e.name!=='AbortError'){console.warn(e);note='The share menu did not open. End Guided Access if it is on, or try fewer photos at once.'}}
+ sharing=false;touched=Date.now();bar(note)
+}
+let onYes
+function ask(title,fn){$('#askT').textContent=title;onYes=fn;$('#ask').hidden=false;$('#askNo').focus()}
+$('#askNo').onclick=()=>$('#ask').hidden=true
+$('#askYes').onclick=async()=>{$('#ask').hidden=true;let note;try{await onYes()}catch(e){console.warn(e);note='Those photos could not be deleted. Try again.'}await fillGrid();await showCover();bar(note)}
+$('#del').onclick=()=>{const l=[...picked.keys()];ask(`Delete ${many(l.length)}?`,()=>removePhotos(l))}
+$('#clear').onclick=()=>ask(`Delete all ${many(ids.length)}?`,()=>removePhotos([...ids]))
+function closeParent(){$('#parent').hidden=$('#ask').hidden=true;if(!$('#zoom').hidden)$('#zoomNo').click();thumbs.forEach(u=>URL.revokeObjectURL(u));thumbs=[];picked.clear();$('#grid').replaceChildren()}
+$('#done').onclick=closeParent
+$('#retry').onclick=start;$('#offPhotos').onclick=openGate
+
+/* ---------- go ---------- */
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)
+async function go(){await openDb();await showCover();stayAwake();loop();start()}
+const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches
+if(!installed&&self===top&&/iPhone|iPad|iPod/.test(navigator.userAgent)){$('#wait').hidden=true;$('#install').hidden=false;$('#here').onclick=()=>{$('#install').hidden=true;go()}}else go()
+</script></body></html>

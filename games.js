@@ -18,5 +18,10 @@ const games = [
    url:'games/zach/take-pictures/',
    cover:'games/zach/take-pictures/cover.svg',
    description:'A camera for little hands. Snap away, try silly effects and look back at your pictures. Photos stay on your device.',
-   controls:'Tap the big yellow button. Grown-ups can hold the lock for 3 seconds to save photos.'}
+   controls:'Tap the big yellow button. Grown-ups can hold the lock for 3 seconds to save photos.'},
+  {id:'christmas-table', title:'The Christmas Table', author:'Zach', genre:'Cookbook',
+   url:'games/zach/christmas-table/',
+   cover:'games/zach/christmas-table/cover.svg',
+   description:'Two holiday dinners, eleven illustrated recipes. Make fresh pasta, wrap a Wellington and fill the table one dish at a time.',
+   controls:'Swipe to browse. Tap a recipe to check off prep, follow the animations and set timers. Open Kitchen to switch dishes.'}
 ]

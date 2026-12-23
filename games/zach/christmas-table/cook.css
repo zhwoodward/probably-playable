@@ -1,0 +1,79 @@
+.top small{flex:1}.top{gap:9px}.top #kitchen,#wake,.timer,#back,.running button{border:1.5px solid;border-radius:30px;font-size:14px;font-weight:600;padding:11px 14px}
+#body.guide{padding-bottom:0}.guide h1{font-size:clamp(29px,7vw,38px)}
+dialog:has(.guide){padding-bottom:0}dialog:has(.guide) .top{margin-bottom:10px}
+.switcher{display:flex;gap:4px;border-bottom:1px solid;margin-bottom:14px;padding-bottom:9px}
+.switcher button{flex:1;border-radius:25px;font-weight:600;font-size:14px;height:40px}
+.counter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.counter button{position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 3px;gap:3px;font-size:14px;line-height:1.24;border-radius:12px;border:1px solid transparent}
+.counter span{font-size:13px}
+.counter img{width:92%;height:clamp(64px,18vw,105px);object-fit:contain;mix-blend-mode:normal}
+.counter [aria-pressed=true]{color:var(--g);background:transparent;border-color:var(--g)}
+.counter [aria-pressed=true]:after{content:"✓";position:absolute;right:3px;top:3px;background:var(--g);color:var(--p);width:23px;height:23px;border-radius:50%;line-height:23px}
+.dock{position:sticky;bottom:0;background:var(--p);padding:10px 0 max(14px,env(safe-area-inset-bottom));border-top:1px solid;margin-top:14px;z-index:1}
+.dock .solid,#guided{width:100%;height:50px}#guided{margin-bottom:15px}.dock .line{gap:10px}.dock #go{flex:1}
+.next{font-size:14px;margin:0 0 9px}.next small{margin-right:10px}
+#jump{padding:10px;font-size:14px;text-decoration:underline}
+.scene{position:relative;height:clamp(115px,21svh,190px);margin:12px auto;max-width:420px}
+.scene img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}
+.vessel,.aside,.pour{position:absolute}.vessel{width:48%;height:80%;bottom:0;left:26%;isolation:isolate}
+.aside,.pour{width:24%;height:49%;left:0;top:9%;text-align:center}
+.aside small{display:block;font-size:9px;letter-spacing:.5px}
+.pour{left:auto;right:0;animation:tilt .9s steps(10) both}
+.phase7 .pour{animation:returnPlate 1s steps(12) both}
+.phase2 .aside{animation:slide .7s steps(9)}
+.phase10 .vessel,.phase11 .vessel{animation:lid .5s steps(7)}
+@keyframes lid{from{transform:translateY(-20px)}}
+@keyframes slide{from{transform:translate(120%,40%)}}
+@keyframes tilt{45%{transform:translate(-70%,-15%) rotate(-35deg)}}
+@keyframes returnPlate{from{transform:translateX(-310%)}to{transform:translate(-135%,10%) rotate(-32deg);opacity:0}}
+.food{position:absolute;top:21%;left:19%;width:62%;height:22%;border-radius:50%;background:radial-gradient(var(--g) 1px,transparent 1.5px) 0 0/5px 5px;overflow:hidden}
+.food i{position:absolute;width:13%;height:39%;border:2px solid;transform:rotate(25deg);background:var(--p)}
+.phase7 i,.phase8 i,.phase9 i,.phase12 i{background:var(--g);width:20%;height:65%}
+.heat{display:block;padding:7px 0;border-block:1px solid;font-size:16px}
+.needs{font-size:17px;font-weight:600;padding-top:11px}
+.instruction{font-size:17px;line-height:1.42}
+.timer,.running,#live,#alarm{font-variant-numeric:tabular-nums}
+.timer{width:100%;font-size:16px}.running{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0}
+#live:not([hidden]),#alarm:not([hidden]){display:block;background:var(--g);color:var(--p);padding:12px 18px;border-radius:25px;margin:0 auto 12px}
+#alarm{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(95%,500px);z-index:9}
+body:has(#live:not([hidden])) #stage{height:clamp(415px,calc(100svh - 305px),550px)}
+.dish span{font-size:13px;text-align:right}
+summary{cursor:pointer;padding:12px 0}details{margin-bottom:12px}form{display:flex;align-items:center;gap:10px}form input{height:44px;width:80px;font-size:18px;background:var(--p);border:1px solid;color:var(--g)}
+@media(max-width:360px){.top small{letter-spacing:0}.counter{grid-template-columns:repeat(2,1fr)}}
+.pan{display:block;position:relative;width:100%;padding:0;margin:4px auto;height:clamp(130px,23svh,205px)}
+.pan canvas{width:100%;height:100%;object-fit:contain}
+.pan span{position:absolute;right:2px;bottom:6px;font-size:12px;text-decoration:underline}
+.actions{padding:0;margin:9px 0 14px;list-style:none;font-size:16px;line-height:1.42}
+.actions li{position:relative;padding:6px 0 6px 17px}
+.actions li:before{content:"";position:absolute;left:0;top:15px;background:currentColor;width:6px;height:6px;border-radius:50%}
+.presets{display:flex;gap:5px;flex-wrap:wrap}.presets .timer{flex:1;padding:11px 6px;font-size:14px}.presets .running{width:100%}
+.top small{min-width:0;line-height:1.25;overflow-wrap:anywhere}.top .close{flex-shrink:0}.top #kitchen{flex-shrink:0;max-width:36%;padding:9px 10px}
+#live{max-width:95%}.dish b{min-width:0}.dish span{max-width:44%}
+.guide .switcher button,.guide #jump{min-height:44px}
+@media(max-width:380px){.top small{letter-spacing:.3px}.guide h1{font-size:28px}.guide #count{flex-shrink:0}}
+.feast{text-align:center;margin:auto;max-width:470px}
+.feast h1{font:normal clamp(30px,8vw,44px)/1.05 Georgia;margin:10px 0 4px;letter-spacing:-.045em;text-wrap:balance}
+.feast p{margin:6px 0;font:italic 21px Georgia}
+.setting{position:relative;width:100%;margin:10px auto;max-width: min(470px,52svh)}
+.setting svg{display:block;width:100%;overflow:visible}
+.setting button{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:44px;border-radius:50%}
+.feast .solid,.feast #finish,.tableLink{width:100%;min-height:48px}
+.feast #finish,.tableLink{text-decoration:underline;text-underline-offset:4px}
+.feast .line{border-block:1px solid;padding:13px 0;margin:6px 0 15px;gap:6px;flex-wrap:wrap;justify-content:center}
+.feast .line b{font-size:15px}
+.feast .resumeName{font-size:14px;margin:12px 0}
+.tableLinks{display:flex;border-bottom:1px solid;margin-bottom:15px}
+.tableLink{font-size:14px;font-weight:600}
+@media(prefers-reduced-motion:no-preference){
+.arrive{transform-box:fill-box;transform-origin:center;animation:serve .8s cubic-bezier(.2,.85,.35,1.15) both}
+.glint{animation:shine 1.3s ease-in-out both}
+.flame{animation:flicker 1.65s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
+@keyframes serve{from{transform:translateY(8px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes shine{0%,100%{transform:scale(1)}45%{transform:scale(1.65) rotate(90deg)}}
+@keyframes flicker{to{rotate:6deg;scale:.9 1.08}}
+}
+/* Let the paper fill the installed arcade player. Inset only the content. */
+body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+dialog{padding-inline:max(22px,env(safe-area-inset-left,0px)) max(22px,env(safe-area-inset-right,0px))}
+dialog .top{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+#stage{height:clamp(425px,calc(100svh - 250px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),610px)}

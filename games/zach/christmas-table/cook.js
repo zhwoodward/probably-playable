@@ -1,3 +1,4 @@
+import {breakfast} from './strata.js?v=24'
 import {art as images} from './illustrations.js'
 import {setting} from './table.js?v=21'
 import {guides} from './guides.js?v=14'
@@ -53,7 +54,7 @@ tick()
 }
 if(!s.gratinSimmer){if(s.dishes[5]?.n>0)s.dishes[5].n++;if(s.dishes[8]?.ready)delete s.dishes[8].ready[1];delete done['9i1'];s.gratinSimmer=true;try{localStorage.christmas26=JSON.stringify(done)}catch{}save()}
 if(!s.phases){s.n=[0,0,0,1,1,1,2,2,2,2,3,3,3,4,4,5,5,5,5][s.n]??0;s.phases=true;save()}
-function dinner(day){return meals.map((_,i)=>i).filter(i=>Number(i>=5)===day)}
+function dinner(day){return meals.map((_,i)=>i).filter(i=>i!==11&&Number(i>=5)===day)}
 function ready(i){
  return record(i).finished||(!record(i).active&&meals[i][6].split('|').every((_,k)=>done[i+'s'+k]))
 }
@@ -101,14 +102,17 @@ function start(){state.finished=false;state.stamp=Date.now();state.active=true;s
 all('.counter button').forEach((b,i)=>b.onclick=()=>{state.ready[i]=!state.ready[i];b.setAttribute('aria-pressed',state.ready[i]);q('#count').textContent=Object.values(state.ready).filter(Boolean).length+' / '+prep.length;save()})
 q('#go').onclick=()=>{
 if(view==='prep')return start()
-if(state.n===steps.length-1){state.finished=true;state.active=false;state.n=0;state.ready={};state.stamp=Date.now();save();table(Number(id>=5),id);return}
+if(state.n===steps.length-1){state.finished=true;state.active=false;state.n=0;state.ready={};state.stamp=Date.now();save();if(id===11){
+ show('Dish complete','<section class="feast"><h1>Breakfast is served</h1><img style="width:100%" alt="Sourdough strata" src="'+images['11.png']+'"><button class="solid" id="finish">Back to recipes</button></section>')
+ q('#finish').onclick=()=>{selectDish(id);dlg.close()}
+ }else table(Number(id>=5),id);return}
 state.n++;start()
 }
 if(view==='cook'){
 q('#back').onclick=()=>{if(!state.n)return guide(id,'prep');state.n--;start()}
 q('#jump').onclick=()=>{show(title(id),'<h1>Choose a phase</h1>'+steps.map((a,i)=>'<button class="row" aria-current="'+(i===n)+'">'+(i+1)+'. '+a[0]+(i===n?' · current':'')+'</button>').join(''));all('#body .row').forEach((b,i)=>b.onclick=()=>{state.n=i;start()})}
 }
-wire(()=>guide(id,view));if(view==='cook')(id===0?paint(q('.pan'),n):scene(q('.pan'),steps[n][4]))
+wire(()=>guide(id,view));if(view==='cook')(id===11?breakfast(q('.pan'),n):id===0?paint(q('.pan'),n):scene(q('.pan'),steps[n][4]))
 }
 function attach(i){
 const el=document.createElement('div')

@@ -1,4 +1,4 @@
-import {schedule} from "./schedule.js?v=23"
+import {schedule} from "./schedule.js?v=24"
 import {art as images} from './illustrations.js'
 import {chart} from "./timing.js?v=14"
 import {Scene,PerspectiveCamera} from './three.js'
@@ -79,7 +79,7 @@ dlg.scrollTop=0
 }
 q('.close').onclick=()=>dlg.close()
 q('#menu').onclick=()=>{
-show('Recipe index','<h1>Two Christmas dinners</h1><p>4 adults · 2 kids</p>'+meals.map((m,i)=>((i===0||i===5)?'<h3>Christmas '+(i?'Day':'Eve')+'</h3>':'')+'<button class="row"><b>'+m[2]+'</b>'+m[4]+' ↗︎</button>').join(''))
+show('Recipe index','<h1>The Christmas Table</h1><p>4 adults · 2 kids</p>'+meals.map((m,i)=>(i===11?'<h3>Christmas morning</h3>':(i===0||i===5)?'<h3>Christmas '+(i?'Day':'Eve')+'</h3>':'')+'<button class="row"><b>'+m[2]+'</b>'+m[4]+' ↗︎</button>').join(''))
 body.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{selectDish(i);openRecipe(i)})
 tableLinks()
 const plan=document.createElement("button");plan.className="solid planLink";plan.textContent="Cooking schedule · Dec 23–25 →";plan.onclick=()=>schedule({body,show,meals,openRecipe,selectDish});body.querySelector("h1").after(plan)
@@ -101,5 +101,5 @@ q('.reset').onclick=()=>boxes.forEach(b=>{b.checked=false;b.onchange()})
 if (window.ResizeObserver) new ResizeObserver(resize).observe(stage)
 else window.addEventListener("resize",resize)
 build(0)
-import {install} from './cook.js?v=21'
+import {install} from './cook.js?v=24'
 const {guide,attach,tableLinks}=install({show,body,dlg,openRecipe,meals,done,selectDish})

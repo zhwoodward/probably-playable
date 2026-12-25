@@ -21,9 +21,15 @@ const days=[
  ['6:30 PM','Reheat the ragù',0,'Skim the fat. Add a splash of stock and stir over heat to 165°F. Start a large pot of salted water and heat an oven to 350°F.'],
  ['6:40 PM','Serve the burrata',3,'Warm focaccia for 8 minutes. Spread the garlic, tear the burrata and finish with basil, oil and glaze.'],
  ['6:50 PM','Toss the Caesar',4,'Dress the romaine and add croutons and shaved cheese just before serving.'],
- ['6:55 PM','Finish the pasta',1,'Once the ragù is hot and the water boils, cook the frozen ribbons for 3–5 minutes. Reserve pasta water, toss with ragù and serve.']
+ ['6:55 PM','Finish the pasta',1,'Once the ragù is hot and the water boils, cook the frozen ribbons for 3–5 minutes. Reserve pasta water, toss with ragù and serve.'],
+ ['8:00 PM','Assemble the strata',11,'Dry the bread at 300°F while you brown the sausage and soften the onion. Mix the custard and layer in a buttered 9×9-inch metal pan. Reserve one slice of bacon.'],
+ ['8:45 PM','Chill overnight',11,'Cover the strata with foil. Refrigerate it and the reserved bacon separately. Advance to Bake covered for tomorrow.']
  ],
  [
+ ['6:40 AM','Preheat for breakfast',11,'Heat one oven to 350°F. Leave the strata in the fridge until the oven is ready.'],
+ ['6:55 AM','Bake covered',11,'Bake on the center rack for 25 minutes with the foil on.'],
+ ['7:20 AM','Add the last slice of bacon',11,'Uncover, scatter the chopped bacon on top and bake 20–30 minutes more.'],
+ ['7:40 AM','Check the center',11,'Once it reaches 160°F, rest for 10 minutes. Aim to serve at 8 AM.'],
  [-300,'Prep the pear salad',10,'Candy the pecans and cool on parchment. Whisk the vinaigrette and refrigerate. Save the pears and greens for the last minute.'],
  [-270,'Grate the cheeses',6,'Grate Gruyère and Parmesan. Cover and refrigerate. Butter the gratin dish. Leave the potatoes whole.'],
  [-235,'Sear the filets',5,'Pat dry, season and sear in batches. Brush with Dijon and refrigerate until cold.'],
@@ -49,6 +55,7 @@ const state={time:'17:00',checks:{}}
 try{Object.assign(state,JSON.parse(localStorage[key]||'{}'))}catch{}
 const save=()=>{try{localStorage[key]=JSON.stringify(state)}catch{}}
 function clock(offset){
+ if(typeof offset==='string')return offset
  const [h,m]=state.time.split(':').map(Number),minutes=h*60+m+offset
  return (Math.floor(minutes/60)%12||12)+':'+String(minutes%60).padStart(2,'0')+(minutes<720?' AM':' PM')
 }
@@ -56,16 +63,16 @@ export function schedule({body,show,meals,openRecipe,selectDish}){
  const today=new Date()
  let day=state.day??(today.getMonth()===11?Math.min(2,Math.max(0,today.getDate()-23)):0)
  function render(){
- const list=days[day],prefix=day+'-'
+ const list=days[day],keyFor=i=>day===2?(i<4?'breakfast-'+i:'2-'+(i-4)):day+'-'+i
 
  show('Cooking schedule','<section class="plan"><button id="toIndex">← Recipe index</button><h1>Cooking schedule</h1><div class="switcher">'+['Dec 23','Dec 24','Dec 25'].map((date,i)=>'<button aria-pressed="'+(i===day)+'">'+date+'</button>').join('')+'</div><div class="line"><h3>'+['Make ahead','Christmas Eve','Christmas Day'][day]+'</h3><b id="planCount"></b></div>'+
- (day===2?'<label class="serveAt">Serve dinner at <input type="time" min="05:00" value="'+state.time+'"></label><p>Oven 1 · Gratin and crostini<br>Oven 2 · Wellingtons</p>':'<p>'+['Start the braise first. Make pasta while the beef cooks.','Aim for dinner around 7 PM. Nothing needs tending during church.'][day]+'</p>')+
- list.map(([time,title,id,note],i)=>'<section class="task"><small>'+(day===2?clock(time):time)+'</small><label><input type="checkbox" '+(state.checks[prefix+i]?'checked':'')+'><b>'+title+'</b></label><p>'+note+'</p>'+(id==null?'':'<button data-recipe="'+id+'">'+meals[id][2]+' →</button>')+'</section>').join('')+'</section>')
- const count=()=>body.querySelector('#planCount').textContent=list.filter((_,i)=>state.checks[prefix+i]).length+' / '+list.length
+ (day===2?'<label class="serveAt">Serve dinner at <input type="time" min="05:00" value="'+state.time+'"></label><p>Breakfast at 8 AM · fixed<br>Oven 1 · Gratin and crostini<br>Oven 2 · Wellingtons</p>':'<p>'+['Start the braise first. Make pasta while the beef cooks.','Aim for dinner around 7 PM. Nothing needs tending during church.'][day]+'</p>')+
+ list.map(([time,title,id,note],i)=>'<section class="task"><small>'+(day===2?clock(time):time)+'</small><label><input type="checkbox" '+(state.checks[keyFor(i)]?'checked':'')+'><b>'+title+'</b></label><p>'+note+'</p>'+(id==null?'':'<button data-recipe="'+id+'">'+meals[id][2]+' →</button>')+'</section>').join('')+'</section>')
+ const count=()=>body.querySelector('#planCount').textContent=list.filter((_,i)=>state.checks[keyFor(i)]).length+' / '+list.length
  count()
  body.querySelector('#toIndex').onclick=()=>document.querySelector('#menu').click()
  body.querySelectorAll('.switcher button').forEach((b,i)=>b.onclick=()=>{state.day=day=i;save();render()})
- body.querySelectorAll('.task input').forEach((b,i)=>b.onchange=()=>{state.checks[prefix+i]=b.checked;save();count()})
+ body.querySelectorAll('.task input').forEach((b,i)=>b.onchange=()=>{state.checks[keyFor(i)]=b.checked;save();count()})
  body.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>{let i=+b.dataset.recipe;selectDish(i);openRecipe(i)})
  if(day===2){
  const input=body.querySelector('input[type=time]')
